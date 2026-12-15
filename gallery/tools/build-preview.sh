@@ -14,21 +14,12 @@ export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 android="$ANDROID_HOME/platforms/android-36/android.jar"
 cache="${VR_CACHE:-$out/downloads}"
 mkdir -p "$cache" "$tmp/classes" "$tmp/pack/lib/$abi" "$tmp/assets"
-fetch() {
-  local url="$1" dest="$2" hash="$3"
-  if ! test -f "$dest"; then
-    curl --retry 3 --connect-timeout 20 --max-time 240 --fail --silent --show-error --location "$url" -o "$tmp/payload"
-    echo "$hash  $tmp/payload" | sha256sum -c -
-    mv "$tmp/payload" "$dest"
-  fi
-  echo "$hash  $dest" | sha256sum -c -
-}
-fetch https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.24.3/onnxruntime-android-1.24.3.aar \
-  "$cache/ort-124.aar" 67397e4a970e75617f765d2015ceaf911917e1d822276cfb5792744e8085cbce
-fetch https://repo.maven.apache.org/maven2/com/meta/metavr/metavr-os-jsdk/207/metavr-os-jsdk-207.aar \
-  "$cache/meta.aar" d3598cf819cea84a72c00152898d63cac1dab7ed24b88e859df7554785466693
-fetch https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_uint8.onnx \
-  "$cache/da2-u8.onnx" fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d
+source "$base/gallery/tools/fetch-verified.sh"
+fetch_central "$cache/ort-124.aar" 67397e4a970e75617f765d2015ceaf911917e1d822276cfb5792744e8085cbce \
+  'com/microsoft/onnxruntime/onnxruntime-android/1.24.3/onnxruntime-android-1.24.3.aar'
+fetch_central "$cache/meta.aar" d3598cf819cea84a72c00152898d63cac1dab7ed24b88e859df7554785466693 \
+  'com/meta/metavr/metavr-os-jsdk/207/metavr-os-jsdk-207.aar'
+fetch_depth "$cache/da2-u8.onnx"
 unzip -q "$cache/ort-124.aar" classes.jar "jni/$abi/*" -d "$tmp/ort"
 unzip -q "$cache/meta.aar" classes.jar -d "$tmp/meta"
 cp "$tmp/ort/jni/$abi/"*.so "$tmp/pack/lib/$abi/"

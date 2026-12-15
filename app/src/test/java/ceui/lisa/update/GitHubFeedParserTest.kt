@@ -49,7 +49,7 @@ class GitHubFeedParserTest {
 
     @Test
     fun `parse valid atom feed returns releases`() {
-        val releases = GitHubFeedParser.parse(sampleAtomXml)
+        val releases = GitHubFeedParser.parse(sampleAtomXml, owner = "CeuiLiSA", repo = "Pixiv-Shaft")
         assertEquals(3, releases.size)
 
         val latest = releases[0]
@@ -127,7 +127,7 @@ class GitHubFeedParserTest {
 
     @Test
     fun `findApkAsset matches classic apk asset from parsed release`() {
-        val releases = GitHubFeedParser.parse(sampleAtomXml)
+        val releases = GitHubFeedParser.parse(sampleAtomXml, owner = "CeuiLiSA", repo = "Pixiv-Shaft")
         val latest = releases[0]
         val apk = AppUpdateChecker.findApkAsset(latest)
         assertNotNull(apk)
