@@ -27,9 +27,9 @@ jobs:
       - name: Get and verify the pinned depth model
         run: |
           curl --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 -fsSL \
-            'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_int8.onnx' \
+            'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_uint8.onnx' \
             -o "$RUNNER_TEMP/depth.onnx"
-          echo "01aa7a23de3f4a0ee1a2bb9997e6918104c85a9f95dea46d27b9b3fb0c6b9001  $RUNNER_TEMP/depth.onnx" | sha256sum -c -
+          echo "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d  $RUNNER_TEMP/depth.onnx" | sha256sum -c -
       - name: Build the fork without upstream keys
         run: |
           bash ./gradlew --max-workers=3 --console=plain \
@@ -41,7 +41,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/apksigner" verify "$apk"
           "$tools/aapt" dump badging "$apk" | grep -F "package: name='io.xenon.shaftvr.debug'"
-          unzip -p "$apk" assets/depth-v2-small-int8.onnx | sha256sum | grep '^01aa7a23de3f4a0ee1a2bb9997e6918104c85a9f95dea46d27b9b3fb0c6b9001'
+          unzip -p "$apk" assets/depth-v2-small-uint8.onnx | sha256sum | grep '^fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d'
           unzip -Z1 "$apk" | grep '^lib/arm64-v8a/libonnxruntime'
           sha256sum "$apk"
       - uses: actions/upload-artifact@v4

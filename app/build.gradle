@@ -194,7 +194,8 @@ android {
         main {
             java.srcDir rootProject.file('gallery/src')
             assets.srcDir rootProject.file('gallery/assets')
-            assets.srcDir layout.buildDirectory.dir('generated/vr-model')
+            assets.srcDir layout.buildDirectory.dir('generated/vr-model').get().asFile
+            assets.srcDir layout.buildDirectory.dir('generated/vr-postcards').get().asFile
             //jni库的调用会到资源文件夹下libs里面找so文件
             jniLibs.srcDirs = ['libs']
         }
@@ -397,11 +398,10 @@ dependencies {
     implementation libs.toaster
     implementation libs.timber
 
-    // ONNX Runtime for offline translation model inference
+    // Full ORT: the upstream OCR-only build omits operators needed by monocular depth.
     implementation libs.onnxRuntime
     // Horizon OS supplies the implementation. Never package Meta's stub classes.
     compileOnly 'com.meta.metavr:metavr-os-jsdk:207'
-    implementation 'com.meta.metavrx.util:util:1.0.0'
 
     implementation libs.androidxDocumentFile
     implementation libs.markwon

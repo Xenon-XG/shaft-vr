@@ -1,8 +1,8 @@
 // Keep the independently licensed, unmodified ONNX model as a data file, not source or code.
-// To build offline, supply a local file: -PSHAFT_VR_MODEL=/absolute/path/model_int8.onnx
-def depthAsset = layout.buildDirectory.file('generated/vr-model/depth-v2-small-int8.onnx')
-def depthSha = '01aa7a23de3f4a0ee1a2bb9997e6918104c85a9f95dea46d27b9b3fb0c6b9001'
-def depthUrl = 'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_int8.onnx'
+// To build offline, supply a local file: -PSHAFT_VR_MODEL=/absolute/path/model_uint8.onnx
+def depthAsset = layout.buildDirectory.file('generated/vr-model/depth-v2-small-uint8.onnx')
+def depthSha = 'fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d'
+def depthUrl = 'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_uint8.onnx'
 def localModel = providers.gradleProperty('SHAFT_VR_MODEL').orElse('')
 def fetchModel = tasks.register('prepareQuestDepth') {
     inputs.property('sha256', depthSha)
@@ -41,3 +41,13 @@ def fetchModel = tasks.register('prepareQuestDepth') {
     }
 }
 tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn(fetchModel) }
+
+def postcards = tasks.register('drawQuestPostcards', Exec) {
+    def tool = rootProject.file('gallery/tools/Postcards.java')
+    def output = layout.buildDirectory.dir('generated/vr-postcards')
+    inputs.file(tool)
+    outputs.dir(output)
+    executable new File(System.getProperty('java.home'), "bin/java").absolutePath
+    args '-Djava.awt.headless=true', tool.absolutePath, output.get().asFile.absolutePath
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn(postcards) }
