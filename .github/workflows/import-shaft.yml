@@ -1,0 +1,46 @@
+name: Import pinned Shaft upstream snapshot
+on:
+  push:
+    branches:
+      - setup/import-upstream
+    paths:
+      - .github/workflows/import-shaft.yml
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Copy source without executing upstream code
+        shell: bash
+        run: |
+          set -euo pipefail
+          destination=upstream/classic
+          pin=1f9d92bb1c870b373bdb25cb521b027d64c7ab44
+          if git ls-remote --exit-code --heads origin "refs/heads/$destination" >/dev/null; then
+            echo "Upstream baseline already exists; leaving it untouched"
+            exit 0
+          else
+            code=$?
+            test "$code" = 2
+          fi
+          work="$(mktemp -d)"
+          trap 'rm -rf -- "$work"' EXIT
+          git init -q "$work/upstream"
+          git -C "$work/upstream" fetch -q --depth=1 https://github.com/CeuiLiSA/Pixiv-Shaft.git "$pin"
+          test "$(git -C "$work/upstream" rev-parse FETCH_HEAD)" = "$pin"
+          git fetch --no-tags origin main
+          git checkout -b "$destination" FETCH_HEAD
+          git -C "$work/upstream" archive "$pin" > "$work/upstream.tar"
+          mkdir "$work/snapshot"
+          tar -xf "$work/upstream.tar" -C "$work/snapshot"
+          rsync -a --exclude=.git --exclude=/.github/ --exclude=google-services.json --exclude=local.properties --exclude='*.jks' --exclude='*.keystore' --exclude='*.p12' --exclude='*.pem' --exclude='*.key' "$work/snapshot/" ./
+          printf '%s\n' '# Pinned Android upstream' '' 'Source: https://github.com/CeuiLiSA/Pixiv-Shaft/tree/1f9d92bb1c870b373bdb25cb521b027d64c7ab44' '' 'This baseline is an attributed snapshot, not a GitHub fork network member. Original license/credits remain. CI, cloud config and signing material are not imported.' > SHAFT_VR_UPSTREAM.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git diff --cached --stat | tail -1
+          git commit -m "Import licensed Shaft Android baseline at 1f9d92b"
+          git push origin "HEAD:refs/heads/$destination"
