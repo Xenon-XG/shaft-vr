@@ -1,0 +1,61 @@
+name: Quest · Compare ORT CPU kernels
+on:
+  push:
+    branches: [diagnostics/quest-cpu]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Evaluate the same three generated postcards, full assertions enabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/compare"
+          mkdir -p "$work/classes"
+          grep -m1 'model name' /proc/cpuinfo
+          grep -m1 '^flags' /proc/cpuinfo | tr ' ' '\n' | grep -E 'avx|sse4' | xargs echo "SIMD:"
+          source gallery/tools/fetch-verified.sh
+          fetch_central "$work/ort.jar" ca7664d1bec1527606629cdae0803beb124ef47cadd90e2f0201b092141ec107 \
+            'com/microsoft/onnxruntime/onnxruntime/1.24.3/onnxruntime-1.24.3.jar'
+          fetch_depth "$work/u8.onnx"
+          origin=https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx
+          fetch_verified "$work/f32.onnx" afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c "$origin/model.onnx"
+          fetch_verified "$work/f16.onnx" 2df6223f206b5164e21f664ace61dabeb9bb6a49b8b5a3e00510b4807d0f5b04 "$origin/model_fp16.onnx" || true
+          fetch_verified "$work/q4.onnx" 5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8 "$origin/model_q4.onnx" || true
+          java -Djava.awt.headless=true gallery/tools/Postcards.java "$work"
+          sha256sum "$work"/postcard-*.png
+          src=gallery/src/io/xenon/shaftvr
+          sed '/float spread = hi - lo;/a\        if (width > 500) System.out.printf(java.util.Locale.ROOT, "2%%=%.8f, 98%%=%.8f%n", lo, hi);' \
+            "$src/DepthMap.java" > "$work/DepthMap.java"
+          sed '/options.setIntraOpNumThreads/i\            options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.valueOf(System.getProperty("opt")));' \
+            "$src/DepthEstimator.java" > "$work/DepthEstimator.java"
+          javac --release 17 -encoding UTF-8 -cp "$work/ort.jar" -d "$work/classes" \
+            "$work"/Depth*.java "$src/Parallax.java" gallery/test/GalleryTest.java
+          successes=0
+          for trial in u8:ALL_OPT u8:BASIC_OPT u8:NO_OPT f32:ALL_OPT f16:ALL_OPT q4:ALL_OPT; do
+            asset="${trial%:*}"
+            opt="${trial#*:}"
+            test -s "$work/$asset.onnx" || continue
+            echo "Testing $trial..."
+            if java -Djava.awt.headless=true -Dopt="$opt" -cp "$work/classes:$work/ort.jar" \
+              io.xenon.shaftvr.GalleryTest "$work/$asset.onnx" "$work"; then
+              echo "PASS: $trial"
+              successes=$((successes + 1))
+            else
+              echo "FAIL: $trial"
+            fi
+          done
+          echo "Viable configurations: $successes. This diagnostic does not validate the target APK."
+          test "$successes" -ge 1
