@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!--    <color name="colorPrimary">#56baec</color>-->
+<!--    <color name="colorPrimaryDark">#56baec</color>-->
+<!--    <color name="colorAccent">#D81B60</color>-->
+<!--    <color name="light_primary_color">#B3E5FC</color>-->
+
+    <color name="light_new_primary_color">#eceff1</color>
+
+    <color name="background">#f2f2f2</color>
+    <color name="dark_bg">#999999</color>
+    <color name="light_bg">#f2f2f2</color>
+    <color name="second_light_bg">#fafafa</color>
+
+
+
+    <color name="white">#FFFFFF</color>
+
+
+    <color name="always_white">#FFFFFF</color>
+    <color name="dark_text">#333333</color>
+
+    <color name="deep_dark">#212121</color>
+    <color name="trans">#00eeeeee</color>
+    <!-- 标签 chip 文字（未选中态）。原本两套都是 #F0F0F0，白天模式下白对白彻底看不见。
+         白天用深色，夜间保持浅色（在 values-night 里）。 -->
+
+
+    <color name="rank_text_color">#2c333c</color>
+    <color name="white_to_gray">#FFFFFF</color>
+    <color name="view_history_title">#666666</color>
+    <color name="second_text_color">#333333</color>
+    <color name="white_to_deep_dark">#FFFFFF</color>
+    <color name="about_user_divider">#E3E3E3</color>
+    <color name="about_user_left">#777777</color>
+    <color name="about_user_right">#BBBBBB</color>
+
+
+    <color name="not_bookmarked">#a4afb3</color>
+    <color name="has_bookmarked">#FA3A3A</color>
+    <color name="has_downloaded">#2ECC71</color>
+
+
+
+<!--    <color name="new_color_primary">#008BF4</color>-->
+    <color name="fragment_right_divider">#f0f0f0</color>
+    <color name="settings_divider">#e3e3e3</color>
+    <color name="f0_and_black">#f0f0f0</color>
+    <color name="fragment_center">#FFFFFF</color>
+    <!-- 插画详情页图片画布底色:日间用柔和的浅薰衣草灰(非纯白),托住图片又不刺眼;夜间见 values-night -->
+    <color name="illust_canvas_bg">#ECEDF3</color>
+    <color name="button_stroke">#e8e8f2</color>
+
+
+
+
+
+
+
+
+    <!--read-->
+
+    <color name="pixivision_logo_1">#231815</color>
+    <color name="pixivision_logo_2">#221714</color>
+    <color name="glare_unselected_text">#7b7b7b</color>
+    <color name="novel_marker_add">#ff445b</color>
+    <color name="novel_marker_none">#eaeaea</color>
+
+    <color name="loading_placeholder">#14000000</color>
+
+    <color name="colorWhite">#FFFFFFFF</color>
+    <color name="colorWhite06">#0AFFFFFF</color>
+    <color name="colorWhite20">#33FFFFFF</color>
+    <color name="colorWhite25">#40FFFFFF</color>
+    <color name="colorWhite30">#4CFFFFFF</color>
+    <color name="colorWhite40">#66FFFFFF</color>
+    <color name="colorWhite50">#80FFFFFF</color>
+    <color name="colorWhite60">#99FFFFFF</color>
+    <color name="colorBlack40">#66000000</color>
+    <color name="colorBlack08">#14000000</color>
+    <color name="voice_record_track_color">#33FFFFFF</color>
+
+    <color name="buttonTextGreen">#FF94FFDE</color>
+    <color name="buttonTextBlue">#00E6FF</color>
+    <color name="buttonTextRed">#FF3E65</color>
+    <color name="warning_red">#E53935</color>
+    <color name="buttonSmallStrokeGreen">#FF0DFFCC</color>
+    <color name="buttonSmallStrokeBlue">#00E6FF</color>
+    <color name="buttonSmallStrokeRed">#FF5A7E</color>
+
+    <color name="green_shadow_color">#00A88C</color>
+    <color name="blue_shadow_color">#0088A8</color>
+    <color name="red_shadow_color">#A7002A</color>
+
+
+
+
+
+
+    <color name="text00">#000000</color>
+    <color name="text20">#99000000</color>
+    <color name="white10">#1A000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="list_divider">#26000000</color>
+
+
+
+
+    <color name="splash_background">#10B7F5</color>
+
+
+    <color name="secondary_text_color">#888888</color>
+    <color name="divider_color">#1F000000</color>
+
+    <!-- MeFragment stat-card 圆角图标背景:v3_blue 10% 透明,light/dark 各自对齐 -->
+    <color name="me_stat_icon_bg">#1A2B6FCC</color>
+
+    <!-- V3 Detail — Light Mode
+
+         下面写成 @color/wit_* 的这批是**引用别名**，真值在 :witstudio 的
+         values{,-night}/wit_colors.xml 里，夜间值也只活在那边（本文件的 values-night 版已删除对应条目）。
+
+         为什么不直接把资源搬走、让调用方改用 wit_* 名字：本仓 nonTransitiveRClass 是开的
+         （AGP 8 默认），资源一旦挪进模块，:app 里 191 处 `R.color.v3_*`
+         代码引用就没有一个 R 装得下了。留别名则 XML（约 800 处）和代码（191 处）全部零改动，
+         色值仍只有一份、不会漂移。
+
+         ⚠️ 别在这里写回具体色值——那会静默遮蔽模块的夜间值，且不会有任何编译期报错。
+         改色去 :witstudio/src/main/res/values{,-night}/wit_colors.xml。
+         别名清理（统一改名成 wit_*）是计划里的 phase 7，纯审美，可无限期推迟。 -->
+    <color name="v3_bg">@color/wit_bg</color>
+    <color name="v3_surface_1">@color/wit_surface_1</color>
+    <color name="v3_surface_2">@color/wit_surface_2</color>
+    <color name="v3_surface_3">@color/wit_surface_3</color>
+    <!-- feed_skeleton_block / feed_skeleton_highlight 已随骨架图搬进 :feeds 模块
+         (feeds/src/main/res/values/colors.xml)，经资源合并本模块照常引用得到。 -->
+    <!-- 进度条未完成段：比 v3_surface_2/3 对比更强，让 dark 模式下能清楚看到 track -->
+    <color name="v3_progress_track">@color/wit_progress_track</color>
+    <color name="v3_border_1">@color/wit_border_1</color>
+    <color name="v3_border_2">@color/wit_border_2</color>
+    <color name="v3_menu_bg">@color/wit_menu_bg</color>
+    <!-- 长按选中文字的高亮底色。QMUI 的 TextView.Compat 把它钉成了不透明的
+         qmui_config_color_background_pressed(#EEEFF1),且库里没有 night 版:夜间近白正文
+         压在浅灰块上直接看不见,日间那块浅灰压在白底上又几乎看不出选中(#973)。
+         日间改用 v3_blue 30% scrim(和 bulk_select_scrim 同值,选中态语言统一),
+         夜间见 values-night。主题色有 10 套(含亮黄 #fee65e),所以不跟 colorPrimary 走。 -->
+    <color name="text_selection_highlight">#4D2B6FCC</color>
+    <color name="v3_text_1">@color/wit_text_1</color>
+    <color name="v3_text_2">@color/wit_text_2</color>
+    <color name="v3_text_3">@color/wit_text_3</color>
+    <color name="v3_danger">@color/wit_danger</color>
+    <color name="v3_pink">@color/wit_pink</color>
+    <color name="v3_gold">@color/wit_gold</color>
+    <color name="v3_blue">@color/wit_blue</color>
+    <!-- 批量选择 cell 选中态 scrim:v3_blue 30% 透明,叠在 thumb 上方,共享 thumb 的
+         14dp clip,从根上躲掉"圆角不齐"的对比 (#4D = 30%) -->
+    <color name="bulk_select_scrim">#4D2B6FCC</color>
+    <!-- 批量操作底栏尾段(MD3-E tonal 按钮)的底色:v3_blue 14% 透明。v3_surface_2(#0E000000)
+         压在 v3_bg 上几乎看不出边界,挨着实心蓝的首段更显得像块空白;带一点强调色才读得出
+         "同一组按钮的低一档层级"。夜间见 values-night。 -->
+    <color name="bulk_action_tonal">#2E2B6FCC</color>
+    <color name="v3_green">@color/wit_green</color>
+    <color name="v3_purple">@color/wit_purple</color>
+    <!-- 聊天收到气泡底:日=纯白(压在 v3_bg #FAFAFA 上靠 hairline+微阴影浮出),夜见 values-night -->
+    <color name="chat_received_bubble">#FFFFFF</color>
+    <color name="v3_orange">@color/wit_orange</color>
+    <color name="v3_ambient_primary">@color/wit_ambient_primary</color>
+    <color name="v3_nav_btn_bg">#33000000</color>
+    <color name="v3_hero_gradient_start">#FAFAFA</color>
+    <color name="v3_hero_gradient_end">#00FAFAFA</color>
+    <color name="v3_stat_views_start">#9055CC</color>
+    <color name="v3_stat_views_end">#C05588</color>
+    <color name="v3_stat_bookmarks_start">#5566CC</color>
+    <color name="v3_stat_bookmarks_end">#7766CC</color>
+    <!-- User header 关注 / 好P友 数字 — 白天饱和、夜间沿用浅色 accent。 -->
+    <color name="v3_stat_following_num">#6366F1</color>
+    <color name="v3_stat_mypixiv_num">#0EA574</color>
+    <color name="v3_premium_gold_start">#FFC233</color>
+    <color name="v3_premium_gold_end">#FFAA00</color>
+    <color name="v3_banner_placeholder_start">#E8E0F0</color>
+    <color name="v3_banner_placeholder_center">#DED8EE</color>
+    <color name="v3_banner_placeholder_end">#E0E4F0</color>
+
+    <!-- 站长推荐 score pill 字色:琥珀金 + 强阴影,任何封面底都能看清。 -->
+    <color name="trending_score_amber">#FFD54F</color>
+
+
+    <!-- MD3-E 设置页 -->
+    <color name="m3_settings_switch_track_off">#E4E1EC</color>
+    <color name="m3_settings_switch_outline">#797685</color>
+    <color name="m3_settings_icon_circle">#ECEAF6</color>
+
+    <!--
+      内置白色主题「初雪白」（AppTheme.Index10，issue #1413）—— 日间值（夜间见 values-night/colors.xml）。
+      日间：纯瓷白顶栏 (#FFFFFF) 配深墨前景 (#1A1A2E)；交互强调色取冷调瓷墨灰 (#4A4F5A)，
+      压在纯白/浅灰页面底上对比度 8.1:1（WCAG AAA），压在实色按钮/开关上配白字同为 8.1:1，
+      同时 V3Palette 派生出的卡片底 (#F5F5F6) 与标签胶囊 (#ECECEE) 保持纯净瓷白无色偏。
+    -->
+    <color name="white_theme_accent">#4A4F5A</color>
+    <color name="white_theme_accent_dark">#353942</color>
+    <color name="white_theme_toolbar_bg">#FFFFFF</color>
+    <color name="white_theme_on_toolbar">#1A1A2E</color>
+    <color name="white_theme_on_toolbar_muted">#A81A1A2E</color>
+    <color name="white_theme_toolbar_segment_track">#121A1A2E</color>
+    <color name="white_theme_toolbar_segment_pill_stroke">#141A1A2E</color>
+    <color name="white_theme_toolbar_search_bg">#F2F3F6</color>
+    <color name="white_theme_toolbar_search_stroke">#141A1A2E</color>
+
+    <!--
+      自定义主题色（issue #1014）的「占位」色资源：AppTheme.Custom 指向它们，运行时由
+      ceui.pixiv.ui.settings.CustomThemeColor 用 ResourcesLoader 覆盖。主色默认取 0 号预设
+      （矢尹紫），顶栏前景等默认取暗底配白字；当用户选出高亮度自定义色（如 #FFFFFF）时一并覆写为深墨前景。
+      别把它们改成引用或加进任何 values-night：ResourcesLoader 只换这一条 entry。
+    -->
+    <color name="custom_theme_primary">#686bdd</color>
+    <color name="custom_theme_primary_dark">#4749a0</color>
+    <color name="custom_theme_on_toolbar">#FFFFFF</color>
+    <color name="custom_theme_on_toolbar_muted">#ECEFF1</color>
+    <color name="custom_theme_toolbar_segment_track">#33FFFFFF</color>
+    <color name="custom_theme_toolbar_segment_pill_stroke">#00000000</color>
+    <color name="custom_theme_toolbar_search_stroke">#00000000</color>
+</resources>
+

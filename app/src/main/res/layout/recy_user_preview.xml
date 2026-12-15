@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  用户卡（V3「作品 / 作者」配方）：作品预览在上，作者身份 + 关注在下。推荐用户、搜索用户、相关用户、
+  正在关注、粉丝、好P友、画师榜共用，交互与绑定见 UserFeedFragment。
+
+  - 表面：22dp 卡片，V3Palette.cardFill + 12% hairline、零 elevation，均由代码注入（随主题派生），
+    clipToOutline 让顶部三张图跟着卡片圆角裁切。
+  - 预览：三张 1:1 方图，格间 2dp 缝露出卡底；ConstraintLayout 按比例出高，不再按屏宽手算。
+  - 身份：头像 44dp + 1.5dp 主题色描边（同画师主页）；名字 16sp Montserrat SemiBold v3_text_1，
+    账号 12sp Montserrat Medium v3_text_2（v3_text_3 只有 33% alpha，不承载信息）。
+  - 关注：48dp 热区、36dp 可见胶囊（上下各 6dp 透明沿由代码里的 InsetDrawable 画），未关注是主题实色
+    + onPrimary，已关注是浅色胶囊 + textSecondary，同画师主页。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card_pixiv"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="noHideDescendants">
+
+        <ImageView
+            android:id="@+id/user_show_one"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintDimensionRatio="H,1:1"
+            app:layout_constraintEnd_toStartOf="@id/user_show_two"
+            app:layout_constraintHorizontal_chainStyle="spread_inside"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/user_show_two"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="2dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintDimensionRatio="H,1:1"
+            app:layout_constraintEnd_toStartOf="@id/user_show_three"
+            app:layout_constraintStart_toEndOf="@id/user_show_one"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/user_show_three"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="2dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintDimensionRatio="H,1:1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/user_show_two"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/user_head"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:importantForAccessibility="no"
+            app:strokeColor="?attr/colorPrimary"
+            app:strokeWidth="1.5dp"
+            android:scaleType="centerCrop"
+            android:padding="0.75dp"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/user_name"
+                style="@style/textMontserratSemiBold"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/v3_text_1"
+                android:textSize="16sp"
+                tools:text="Katann" />
+
+            <TextView
+                android:id="@+id/user_account"
+                style="@style/textMontserratMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/v3_text_2"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="\@katann_art"
+                tools:visibility="visible" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/post_like_user"
+            style="@style/textMontserratSemiBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxWidth="160dp"
+            android:maxLines="2"
+            android:minWidth="76dp"
+            android:minHeight="48dp"
+            android:paddingStart="18dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="14dp"
+            android:text="@string/follow"
+            android:textSize="14sp"
+            tools:background="@drawable/bg_v3_pill_primary"
+            tools:textColor="@color/white" />
+
+    </LinearLayout>
+
+    <!-- 关注库全局检索元数据区（#1418）：属性摘要 / 本地简介摘录 / 可点击的命中标签胶囊。
+         仅关注库有数据时显示，其余全部用户列表保持 GONE、零视觉与布局影响。 -->
+    <LinearLayout
+        android:id="@+id/following_meta_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/following_attr_summary"
+            style="@style/textMontserratMedium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/v3_text_2"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="插画 128 · 漫画 12 · 动图 · R-18"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/following_bio_snippet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:lineSpacingMultiplier="1.2"
+            android:maxLines="2"
+            android:textColor="@color/v3_text_2"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="插画与漫画创作，接受约稿请见个人主页说明。"
+            tools:visibility="visible" />
+
+        <com.google.android.flexbox.FlexboxLayout
+            android:id="@+id/following_matched_tags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:visibility="gone"
+            app:alignItems="center"
+            app:flexWrap="wrap" />
+    </LinearLayout>
+
+</LinearLayout>

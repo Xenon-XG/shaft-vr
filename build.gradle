@@ -1,0 +1,158 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    ext.kotlin_version = '2.2.21'
+    // 顺序即解析顺序：先 google()/mavenCentral() 命中绝大多数坐标，jitpack 垫底只兜
+    // com.github.* 。曾经排在最前的 jcenter / oss.jfrog.org / jsoup.org / jboss /
+    // sonatype-snapshots 已全部移除——jcenter 2021 年 sunset、oss.jfrog.org 实测 404、
+    // jsoup.org 压根不是 maven 仓库（jsoup 在 mavenCentral），后两个本仓无任何坐标使用。
+    // 它们只会让每个依赖多做几次注定失败的 HTTP 往返，并在域名彻底撤掉那天变成构建事故。
+    repositories {
+        google()
+        // mavenCentral() 的官方地址在 CI 共享出口上被大量并发下载打成 429
+        // (Too Many Requests)，lint/单测在拉 guava、robolectric 构件时随机失败。
+        // Google 托管的 Maven Central 镜像是同一份内容、不同出口，命中即停；
+        // mavenCentral() 留在后面只兜镜像缺失的极端情况。
+        maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        mavenCentral()
+        maven { url = "https://plugins.gradle.org/m2/" }
+        maven {
+            url = "https://jitpack.io"
+            // 「只兜 com.github.*」不能只写在注释里：加 content filter 后其余坐标
+            // 根本不会去 jitpack 发请求，也防止它抢答非 GitHub 坐标。
+            content { includeGroupByRegex 'com\\.github\\..*' }
+        }
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.0.1'
+        classpath 'com.android.tools.build:gradle-kotlin:9.0.1'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath 'com.google.gms:google-services:4.4.2'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.2'
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.2.21' apply false
+    // 最后一个支持 KSP1 的版本，对应 Kotlin 2.2.21。
+    id 'com.google.devtools.ksp' version '2.2.21-2.0.4' apply false
+    alias(libs.plugins.hilt) apply false
+}
+
+// KSP1 模块需要独立 Kotlin Android 插件，其余 Android 库继续使用 AGP 内置 Kotlin。
+subprojects { subproj ->
+    subproj.plugins.withId('com.android.application') {
+        subproj.apply plugin: 'org.jetbrains.kotlin.android'
+    }
+    subproj.plugins.withId('com.android.library') {
+        def kotlinPlugin = subproj.path in [':actionqueue', ':sync']
+                ? 'org.jetbrains.kotlin.android'
+                : 'com.android.built-in-kotlin'
+        subproj.apply plugin: kotlinPlugin
+
+        subproj.tasks.withType(com.android.build.gradle.internal.tasks.BundleLibraryClassesJar).configureEach { task ->
+            if (task.name in ['bundleLibCompileToJarDebug', 'bundleLibRuntimeToJarDebug']) {
+                task.outputs.cacheIf('Reuse Debug library class JARs on fresh CI runners') { true }
+            }
+        }
+    }
+}
+
+allprojects {
+    // 同上：死仓库已移除，google()/mavenCentral() 提到最前。
+    // aliyun 保留在末位作为国内网络的兜底镜像。
+    repositories {
+        google()
+        // mavenCentral() 的官方地址在 CI 共享出口上被大量并发下载打成 429
+        // (Too Many Requests)，lint/单测在拉 guava、robolectric 构件时随机失败。
+        // Google 托管的 Maven Central 镜像是同一份内容、不同出口，命中即停；
+        // mavenCentral() 留在后面只兜镜像缺失的极端情况。
+        maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        mavenCentral()
+        maven {
+            url = 'https://jitpack.io'
+            // 本仓所有 jitpack 坐标都是 com.github.*；过滤掉其余 group，别的依赖
+            // 不再对 jitpack 发注定 404 的探测请求。
+            content { includeGroupByRegex 'com\\.github\\..*' }
+        }
+        maven { url = 'https://maven.aliyun.com/repository/public/' }
+//        mavenLocal()
+    }
+}
+
+// 独立 JVM 进程运行 ktlint-cli：避免把 kotlin-compiler-embeddable 拉进 buildscript
+// classpath 与 Kotlin 2.2 KGP / AGP 9 冲突，同时复用 Gradle 依赖缓存与版本目录。
+configurations {
+    ktlint
+}
+
+dependencies {
+    ktlint(libs.ktlintCli) {
+        attributes {
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+        }
+    }
+}
+
+def resolveKtlintTargets = {
+    def filesFrom = providers.gradleProperty('ktlintFilesFrom').orNull
+    if (filesFrom) {
+        def listFile = rootProject.file(filesFrom)
+        if (!listFile.isFile()) {
+            throw new GradleException("ktlintFilesFrom not found: ${listFile}")
+        }
+        return listFile.readLines('UTF-8').collect { it.trim() }.findAll { !it.isEmpty() }
+    }
+    def filesProp = providers.gradleProperty('ktlintFiles').orNull
+    if (filesProp) {
+        return filesProp.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+    }
+    return ['**/src/**/*.kt', '!**/build/**']
+}
+
+tasks.register('ktlintCheck', JavaExec) {
+    group = 'verification'
+    description = 'Check Kotlin code style with isolated ktlint CLI (supports -PktlintFiles / -PktlintFilesFrom).'
+    classpath = configurations.ktlint
+    mainClass = 'com.pinterest.ktlint.Main'
+    workingDir = rootDir
+    jvmArgs('--add-opens=java.base/java.lang=ALL-UNNAMED')
+    ignoreExitValue = providers.gradleProperty('ktlintIgnoreFailures')
+            .map { it.toBoolean() }
+            .getOrElse(false)
+    doFirst {
+        def targets = resolveKtlintTargets()
+        if (targets.isEmpty()) {
+            throw new StopExecutionException('No Kotlin files specified for ktlintCheck.')
+        }
+        def cliArgs = ['--relative']
+        def reporter = providers.gradleProperty('ktlintReporter').orNull
+        if (reporter) {
+            cliArgs.add("--reporter=${reporter}")
+        }
+        cliArgs.addAll(targets)
+        args = cliArgs
+    }
+}
+
+tasks.register('ktlintFormat', JavaExec) {
+    group = 'formatting'
+    description = 'Format Kotlin code with isolated ktlint CLI.'
+    classpath = configurations.ktlint
+    mainClass = 'com.pinterest.ktlint.Main'
+    workingDir = rootDir
+    jvmArgs('--add-opens=java.base/java.lang=ALL-UNNAMED')
+    doFirst {
+        def targets = resolveKtlintTargets()
+        if (targets.isEmpty()) {
+            throw new StopExecutionException('No Kotlin files specified for ktlintFormat.')
+        }
+        args = ['--relative', '--format'] + targets
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.layout.buildDirectory
+}

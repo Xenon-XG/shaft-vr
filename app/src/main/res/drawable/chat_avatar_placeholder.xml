@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 显式声明固有尺寸，避免部分缩放/占位场景按 -1 处理。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <size
+        android:width="40dp"
+        android:height="40dp" />
+    <solid android:color="?attr/colorSurfaceContainerHigh" />
+</shape>
