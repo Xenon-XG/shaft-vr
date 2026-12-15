@@ -1,0 +1,53 @@
+// Keep the independently licensed, unmodified ONNX model as a data file, not source or code.
+// To build offline, supply a local file: -PSHAFT_VR_MODEL=/absolute/path/model_q4.onnx
+def depthAsset = layout.buildDirectory.file('generated/vr-model/depth-v2-small-q4.onnx')
+def depthSha = '5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8'
+def depthUrl = 'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_q4.onnx'
+def localModel = providers.gradleProperty('SHAFT_VR_MODEL').orElse('')
+def fetchModel = tasks.register('prepareQuestDepth') {
+    inputs.property('sha256', depthSha)
+    inputs.property('source', localModel)
+    outputs.file(depthAsset)
+    doLast {
+        File dest = depthAsset.get().asFile
+        dest.parentFile.mkdirs()
+        File temp = File.createTempFile('depth-', '.part', dest.parentFile.parentFile)
+        try {
+            if (localModel.get()) {
+                java.nio.file.Files.copy(new File(localModel.get()).toPath(), temp.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } else {
+                def conn = new URI(depthUrl).toURL().openConnection()
+                conn.connectTimeout = 20000
+                conn.readTimeout = 120000
+                conn.getInputStream().withCloseable { input ->
+                    temp.withOutputStream { out -> out << input }
+                }
+            }
+            def hash = java.security.MessageDigest.getInstance('SHA-256')
+            temp.withInputStream { input ->
+                byte[] block = new byte[65536]
+                int n
+                while ((n = input.read(block)) > 0) hash.update(block, 0, n)
+            }
+            if (hash.digest().encodeHex().toString() != depthSha) {
+                throw new GradleException('Wrong depth model SHA-256. Supply the pinned file with -PSHAFT_VR_MODEL.')
+            }
+            java.nio.file.Files.move(temp.toPath(), dest.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            temp.delete()
+        }
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn(fetchModel) }
+
+def postcards = tasks.register('drawQuestPostcards', Exec) {
+    def tool = rootProject.file('gallery/tools/Postcards.java')
+    def output = layout.buildDirectory.dir('generated/vr-postcards')
+    inputs.file(tool)
+    outputs.dir(output)
+    executable new File(System.getProperty('java.home'), "bin/java").absolutePath
+    args '-Djava.awt.headless=true', tool.absolutePath, output.get().asFile.absolutePath
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn(postcards) }

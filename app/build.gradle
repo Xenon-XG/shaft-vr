@@ -5,8 +5,8 @@ apply plugin: 'kotlin-parcelize'
 // 注解处理器（Glide / Room / Hilt）全部走 KSP，本仓已不再使用 kapt。
 apply plugin: 'com.google.devtools.ksp'
 apply plugin: 'com.google.dagger.hilt.android'
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'com.google.firebase.crashlytics'
+// Community builds do not import the upstream Firebase configuration, uploads or signing material.
+apply from: 'quest.gradle'
 
 // 官方包的 HMAC 密钥只在构建进程里读取，绝不生成进 BuildConfig/String 常量。
 // 任务输出三份随机掩码字节表；C++ 在签名调用期间恢复原始字节、完成 HMAC 后立即清零。
@@ -82,11 +82,11 @@ android {
     testBuildType = providers.gradleProperty('SHAFT_TEST_BUILD_TYPE').getOrElse('debug')
 
     defaultConfig {
-        applicationId "ceui.pixiv"
+        applicationId "io.xenon.shaftvr"
         minSdkVersion 24
         targetSdkVersion 36
         versionCode 44100
-        versionName "4.9.14"
+        versionName "4.9.14-vr.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // 仅保留 App 实际支持的语言资源（对齐 locales_config.xml），剔除第三方库自带的 80+ 种未用语言
         resourceConfigurations += ['zh', 'zh-rCN', 'zh-rTW', 'zh-rHK', 'en', 'ja', 'ko', 'ru', 'tr', 'id', 'in']
@@ -169,25 +169,18 @@ android {
             // debug 也用正式 key（有的话）：跟历史行为一致，debug 包能覆盖安装旧 debug 包
             signingConfig = hasShaftKeystore ? signingConfigs.shaft : signingConfigs.debug
 
-            applicationIdSuffix ".cshaft"
-            resValue "string", "app_name", "Shaft(Debug)"
+            applicationIdSuffix ".debug"
+            resValue "string", "app_name", "Shaft VR · 测试"
         }
         release {
             minifyEnabled true
             shrinkResources = true
-            if (providers.gradleProperty('shaft.ci.releaseCache').getOrElse('false') == 'true') {
-                // CI 的 Release 测试与预热共用稳定的 mapping ID，正式包继续上传 mapping。
-                firebaseCrashlytics {
-                    mappingFileUploadEnabled false
-                }
-            }
             buildConfigField "boolean", "IS_DEBUG_MODE", "false"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             testProguardFiles 'proguard-test-rules.pro'
             signingConfig = hasShaftKeystore ? signingConfigs.shaft : signingConfigs.debug
 
-            applicationIdSuffix ".pshaft"
-            resValue "string", "app_name", "Shaft"
+            resValue "string", "app_name", "Shaft VR"
         }
     }
 
@@ -199,6 +192,10 @@ android {
 
     sourceSets {
         main {
+            java.srcDir rootProject.file('gallery/src')
+            assets.srcDir rootProject.file('gallery/assets')
+            assets.srcDir layout.buildDirectory.dir('generated/vr-model').get().asFile
+            assets.srcDir layout.buildDirectory.dir('generated/vr-postcards').get().asFile
             //jni库的调用会到资源文件夹下libs里面找so文件
             jniLibs.srcDirs = ['libs']
         }
@@ -250,7 +247,7 @@ android {
 // github 渠道=Shaft、google(Play)渠道=PixShaft(沿用现有产品名),debug 追加 " Debug"。
 androidComponents {
     onVariants(selector().all()) { variant ->
-        def base = variant.flavorName == "google" ? "PixShaft" : "Shaft"
+        def base = "Shaft VR"
         def label = variant.buildType == "debug" ? base + " Debug" : base
         variant.resValues.put(variant.makeResValueKey("string", "out_wake_label"),
                 new com.android.build.api.variant.ResValue(label, null))
@@ -401,8 +398,10 @@ dependencies {
     implementation libs.toaster
     implementation libs.timber
 
-    // ONNX Runtime for offline translation model inference
+    // Full ORT: the upstream OCR-only build omits operators needed by monocular depth.
     implementation libs.onnxRuntime
+    // Horizon OS supplies the implementation. Never package Meta's stub classes.
+    compileOnly 'com.meta.metavr:metavr-os-jsdk:207'
 
     implementation libs.androidxDocumentFile
     implementation libs.markwon

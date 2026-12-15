@@ -54,7 +54,16 @@ class FragmentAboutApp : BaseLazyFragment<FragmentAboutBinding>() {
         (baseBind.githubIconWrap.background.mutate() as? GradientDrawable)?.setColor(iconCircle)
         SettingsCatalog.applyThemedRowBg(baseBind.parentLinear)
 
-        if (!BuildConfig.IS_LITE) {
+        if (BuildConfig.APPLICATION_ID.startsWith("io.xenon.shaftvr")) {
+            // The upstream project link below remains attribution, not a binary update endpoint.
+            baseBind.githubUpdateSection.visibility = View.VISIBLE
+            baseBind.checkUpdate.setOnClickListener {
+                startActivity(Intent(requireContext(), io.xenon.shaftvr.GalleryActivity::class.java))
+            }
+            baseBind.versionHistory.setOnClickListener {
+                WebLinkHelper.openUrl(requireContext(), "https://github.com/Xenon-XG/shaft-vr/releases")
+            }
+        } else if (!BuildConfig.IS_LITE) {
             baseBind.githubUpdateSection.visibility = View.VISIBLE
             baseBind.checkUpdate.setOnClickListener {
                 performUpdateCheck(manual = true)

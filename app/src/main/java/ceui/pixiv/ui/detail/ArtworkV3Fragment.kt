@@ -2115,6 +2115,7 @@ class ArtworkV3Fragment : IllustFeedFragment(R.layout.fragment_artwork_v3) {
     }
 
     private fun showMoreMenu() {
+        if (muteMaskActive) return
         val stage = tabletStage
         val host = stage?.glassHost
             ?: (chromeBind.tabletInfoColumn as? WitLiquidGlassLayout)

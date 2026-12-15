@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:metavr="http://schemas.meta.com/metavr-sdk"
+    package="io.xenon.shaftvr.gallery" android:versionCode="2" android:versionName="0.1.1">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+    <metavr:uses-metavr-sdk metavr:minSdkVersion="63" metavr:targetSdkVersion="207"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <application android:label="Shaft VR · Gallery" android:icon="@drawable/vr_icon"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:allowBackup="false" android:hardwareAccelerated="true"
+        android:extractNativeLibs="false" android:largeHeap="true" android:resizeableActivity="true">
+        <activity android:name="io.xenon.shaftvr.GalleryActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

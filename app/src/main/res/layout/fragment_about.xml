@@ -116,7 +116,7 @@
 
                             <TextView
                                 style="@style/M3SetTitle"
-                                android:text="@string/check_for_updates" />
+                                android:text="@string/quest_gallery_local" />
                         </LinearLayout>
 
                         <!-- 状态文案会长到「被速率限制，请于 18:38 后再试」这种程度，
@@ -141,7 +141,7 @@
 
                             <TextView
                                 style="@style/M3SetTitle"
-                                android:text="@string/version_history" />
+                                android:text="@string/quest_releases" />
                         </LinearLayout>
 
                         <TextView style="@style/M3SetArrow" />

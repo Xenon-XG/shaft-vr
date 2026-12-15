@@ -506,6 +506,9 @@ class FragmentLogin : BaseFragment<ActivityLoginBinding>() {
             transparentBackground = true
             anchorIconRes = ceui.pixiv.witstudio.R.drawable.wit_ic_more_vert
             anchorIconTint = Color.WHITE
+            item(getString(R.string.quest_gallery_local)) {
+                startActivity(Intent(requireContext(), io.xenon.shaftvr.GalleryActivity::class.java))
+            }
             item(getString(R.string.action_settings)) {
                 startActivity(Intent(mContext, TemplateActivity::class.java).apply {
                     putExtra(TemplateActivity.EXTRA_FRAGMENT, TemplateRoute.SETTINGS.key)

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quest_gallery">VR gallery · AI depth</string>
+    <string name="quest_gallery_local">VR gallery · Offline demo</string>
+    <string name="quest_releases">Shaft VR releases · View on GitHub</string>
+</resources>

@@ -265,7 +265,8 @@ object AppUpdateChecker {
     fun isVersionTag(tag: String): Boolean = GitHubFeedParser.isVersionTag(tag)
 
     fun shouldAutoCheck(): Boolean {
-        if (BuildConfig.IS_LITE) return false
+        // Preview builds use local debug signing. Release discovery stays manual.
+        if (BuildConfig.IS_LITE || BuildConfig.APPLICATION_ID.startsWith("io.xenon.shaftvr")) return false
         val mmkv = MMKV.defaultMMKV()
         val lastCheck = mmkv.decodeLong(KEY_LAST_CHECK_TIME, 0L)
         return System.currentTimeMillis() - lastCheck > CHECK_INTERVAL_MS

@@ -909,6 +909,13 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
             onDismiss = {
                 if (activeGlassMenu === created) activeGlassMenu = null
             }
+            if (ceui.pixiv.ui.vr.ShaftGalleryActivity.canShow(illust)) {
+                item(getString(R.string.quest_gallery), R.drawable.ic_quest_gallery) {
+                    val page = baseBind?.viewPager?.currentItem ?: return@item
+                    ceui.pixiv.ui.vr.ShaftGalleryActivity.open(this@ImageDetailActivity, illust, page)
+                }
+                divider()
+            }
             if (!snapshotMode && illust.isGif()) {
                 item(getString(R.string.ugoira_frames_menu), R.drawable.ic_ugoira_frames_24) {
                     openUgoiraFrames(this@ImageDetailActivity, illust)

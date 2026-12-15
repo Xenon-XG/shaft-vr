@@ -1,0 +1,80 @@
+name: Quest · ARM64
+on:
+  push:
+    branches: [main, 'feature/quest3-gallery']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Get and verify the pinned depth model
+        run: |
+          source gallery/tools/fetch-verified.sh
+          fetch_depth "$RUNNER_TEMP/depth.onnx"
+      - name: Build the fork without upstream keys
+        run: |
+          bash ./gradlew --max-workers=3 --console=plain \
+            -PSHAFT_VR_MODEL="$RUNNER_TEMP/depth.onnx" :app:assembleGithubDebug
+      - name: Inspect package, signature and assets
+        run: |
+          set -eu
+          apk=$(find app/build/outputs/apk/github/debug/ -name '*.apk' -print -quit)
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" | grep -F "package: name='io.xenon.shaftvr.debug'"
+          unzip -p "$apk" assets/depth-v2-small-q4.onnx | sha256sum | grep '^5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8'
+          unzip -Z1 "$apk" | grep '^lib/arm64-v8a/libonnxruntime'
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shaft-VR-arm64-debug
+          path: app/build/outputs/apk/github/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  gallery:
+    name: Offline gallery · geometry and Android UI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VR_OUTPUT: ${{ github.workspace }}/gallery/build
+      VR_CACHE: ${{ github.workspace }}/gallery/build/downloads
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.VR_CACHE }}
+          key: quest-fixtures-v2-${{ hashFiles('gallery/tools/fetch-verified.sh', 'gallery/tools/test-core.sh', 'gallery/tools/build-preview.sh') }}
+      - name: Run CPU inference and check both eye projections
+        run: bash gallery/tools/test-core.sh
+      - name: Compile the offline renderer for the emulator
+        run: |
+          if ! test -e "$ANDROID_HOME/platforms/android-36/android.jar" || ! test -x "$ANDROID_HOME/build-tools/36.0.0/d8"; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+          VR_ABI=x86_64 bash gallery/tools/build-preview.sh
+      - name: Exercise the unprivileged offline viewer on Android 13
+        run: bash gallery/tools/ci-emulator.sh

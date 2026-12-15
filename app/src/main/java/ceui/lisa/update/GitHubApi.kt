@@ -38,7 +38,8 @@ interface GitHubApi {
 
     companion object {
         const val BASE_URL = "https://api.github.com/"
-        const val OWNER = "CeuiLiSA"
-        const val REPO = "Pixiv-Shaft"
+        // Never offer the original Android APK as an update to a fork with a different ID and signing key.
+        const val OWNER = "Xenon-XG"
+        const val REPO = "shaft-vr"
     }
 }
