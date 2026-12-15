@@ -1,0 +1,138 @@
+name: Quest · Publish v0.1.1 preview
+
+on:
+  push:
+    branches: [release/quest3-preview-0.1.1]
+    paths: ['.github/workflows/release-quest.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shaft-quest-v011-release
+  cancel-in-progress: false
+
+env:
+  TAG: v0.1.1-quest-preview
+  FULL: Shaft-VR-0.1.1-Quest-arm64-v8a.apk
+  LOCAL: Shaft-VR-Gallery-0.1.1-Quest-arm64-v8a.apk
+
+jobs:
+  build:
+    if: github.repository == 'Xenon-XG/shaft-vr' && github.ref == 'refs/heads/release/quest3-preview-0.1.1' && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VR_CACHE: ${{ github.workspace }}/gallery/build/downloads
+      VR_OUTPUT: ${{ github.workspace }}/gallery/build
+      VR_ABI: arm64-v8a
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify Q4 inference, geometry and eye order
+        run: bash gallery/tools/test-core.sh
+      - name: Build both ARM64 packages with runner-local debug keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME"
+          if ! test -e "$sdk/platforms/android-36/android.jar" || ! test -x "$sdk/build-tools/36.0.0/d8"; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+          bash gallery/tools/build-preview.sh
+          bash ./gradlew --max-workers=3 --console=plain \
+            -PSHAFT_VR_MODEL="$VR_CACHE/da2-q4.onnx" :app:assembleGithubDebug
+          mkdir -p dist
+          shopt -s nullglob
+          files=(app/build/outputs/apk/github/debug/*.apk)
+          test "${#files[@]}" -eq 1
+          cp "${files[0]}" "dist/$FULL"
+          cp "$VR_OUTPUT/Shaft-VR-Gallery-arm64-v8a.apk" "dist/$LOCAL"
+      - name: Verify signatures, package identities, CPU libraries and model bytes
+        shell: bash
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          for apk in "$FULL" "$LOCAL"; do
+            apksigner verify --verbose --print-certs "$apk"
+            zipalign -c -P 16 4 "$apk"
+            aapt dump badging "$apk" > "$RUNNER_TEMP/badging"
+            grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/badging"
+            if [[ "$apk" == "$LOCAL" ]]; then
+              grep -F "package: name='io.xenon.shaftvr.gallery' versionCode='2' versionName='0.1.1'" "$RUNNER_TEMP/badging"
+              aapt dump permissions "$apk" > "$RUNNER_TEMP/permissions"
+              ! grep -E '^uses-permission' "$RUNNER_TEMP/permissions" || exit 1
+            else
+              grep -F "package: name='io.xenon.shaftvr.debug'" "$RUNNER_TEMP/badging"
+            fi
+            unzip -Z1 "$apk" > "$RUNNER_TEMP/contents"
+            grep -Fx 'lib/arm64-v8a/libonnxruntime.so' "$RUNNER_TEMP/contents"
+            grep -Fx 'lib/arm64-v8a/libonnxruntime4j_jni.so' "$RUNNER_TEMP/contents"
+            grep -Fx 'assets/postcard-0.png' "$RUNNER_TEMP/contents"
+            if grep -Ei '(^|/)(google-services\.json|[^/]+\.(keystore|jks|p12))$' "$RUNNER_TEMP/contents"; then exit 1; fi
+            unzip -p "$apk" assets/depth-v2-small-q4.onnx | sha256sum | grep '^5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8'
+          done
+          sha256sum "$FULL" "$LOCAL" | tee SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verified-quest-apks
+          path: |
+            dist/Shaft-VR-0.1.1-Quest-arm64-v8a.apk
+            dist/Shaft-VR-Gallery-0.1.1-Quest-arm64-v8a.apk
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-quest-apks
+          path: dist
+      - name: Verify artifact transfer and create a new prerelease for this exact commit
+        shell: bash
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+          sha256sum "$FULL" "$LOCAL" | cmp - SHA256SUMS
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent 2>/dev/null || gh release view "$TAG" >/dev/null 2>&1; then
+            echo 'A tag or release already exists. Refusing to overwrite it.' >&2
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/release.md" <<'NOTES'
+          **Quest 3 · ARM64 预览版，选一个 APK 即可。**
+
+          - **Shaft-VR-0.1.1-Quest-arm64-v8a.apk**：完整版，含 Pixiv-Shaft 客户端。静态作品详情 → 更多 → VR 画廊；未登录可从登录页右上角更多进入离线体验。浏览作品和登录需要网络。
+          - **Shaft-VR-Gallery-0.1.1-Quest-arm64-v8a.apk**：独立离线画廊，无需账号，内置三张样片，可用系统文件选择器打开照片。应用无网络权限。
+          - **SHA256SUMS**：两份 APK 的 SHA-256 校验值。
+
+          两包使用不同的应用 ID，可并存。均使用本次 CI 的临时调试签名，并非正式生产签名。已安装其他渠道的 Gallery（如早期 0.1.0）的用户可能遇到签名冲突，此时可直接选择完整版，不要为覆盖安装而删除含个人数据的应用。
+
+          先选「AI 立体」再点主体对焦；普通图片由设备上的 Depth Anything V2 Small Q4 估深。只有原本已是左右双图的素材才用 SBS。支持三联展台、左右阅读、放大镜和净屏。若有重影或不适，请切回原图。
+
+          这是 Android 画廊面板，不是 OpenXR 房间。双眼分屏依赖 Horizon OS 的 Meta VR OS SDK 207+ 和正确的立体缓冲区；不支持时降级为单目拖动预览。桌面估深与投影检查、APK 签名和模型校验均为发布条件，非头显真机测试；Quest 3 双目显示、手柄和持续性能仍需实机验证。
+
+          修改自 CeuiLiSA/Pixiv-Shaft classic 4.9.14。下方源码归档包含构建方法、依赖说明及许可证，详见 gallery/README.md。
+          NOTES
+          gh release create "$TAG" "$FULL" "$LOCAL" SHA256SUMS --target "$GITHUB_SHA" \
+            --prerelease --latest=false --title 'Shaft VR · Quest 3 Preview 0.1.1' \
+            --notes-file "$RUNNER_TEMP/release.md"
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release view "$TAG" --json url,isPrerelease,assets --jq '{url,isPrerelease,assets:[.assets[]|{name,size,state}]}'
