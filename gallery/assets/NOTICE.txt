@@ -1,0 +1,24 @@
+Shaft VR · Quest gallery
+Copyright 2026 Shaft VR contributors. Gallery code, build scripts and original
+procedural postcards are GPL version 2. The application is a modified fork of
+CeuiLiSA/Pixiv-Shaft (classic, 1f9d92bb1c870b373bdb25cb521b027d64c7ab44).
+Corresponding source: https://github.com/Xenon-XG/shaft-vr
+See the repository LICENSE and gallery documentation for build details.
+
+Depth Anything V2 Small · Apache License 2.0
+Authors: Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Yunchao Xu,
+Jiashi Feng and Hengshuang Zhao. The small model is distributed as an
+unmodified, separate ONNX data asset from onnx-community.
+https://github.com/DepthAnything/Depth-Anything-V2
+https://huggingface.co/onnx-community/depth-anything-v2-small/tree/f7421df0cc30f121782ab050d42f0a423291dcde
+SHA-256 of model_uint8.onnx:
+fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d
+See licenses/APACHE-2.0.txt.
+
+ONNX Runtime 1.24.3 by Microsoft · MIT
+See licenses/ORT-LICENSE.txt and licenses/ORT-NOTICES.txt.
+https://github.com/microsoft/onnxruntime/tree/v1.24.3
+
+Meta VR OS system APIs are linked at compile time only. The headset
+supplies their implementation. Not affiliated with Meta, Pixiv or the
+upstream application developers.

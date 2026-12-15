@@ -157,6 +157,16 @@
             android:enableOnBackInvokedCallback="true"
             android:theme="@style/SplashTheme"/>
         <activity
+            android:name="io.xenon.shaftvr.GalleryActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.NoActionBar"/>
+        <activity
+            android:name="ceui.pixiv.ui.vr.ShaftGalleryActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.NoActionBar"/>
+        <activity
             android:name=".activities.ImageDetailActivity"
             android:enableOnBackInvokedCallback="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"

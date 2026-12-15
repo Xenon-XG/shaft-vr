@@ -226,6 +226,12 @@ internal class ArtworkV3Actions(
             addSubmenu: (String, Int, ((String, Int, () -> Unit) -> Unit) -> Unit) -> Unit,
             addDivider: () -> Unit,
         ) -> Unit = { item, switchItem, submenu, divider ->
+            if (ceui.pixiv.ui.vr.ShaftGalleryActivity.canShow(illust)) {
+                item(context.getString(R.string.quest_gallery), R.drawable.ic_quest_gallery) {
+                    ceui.pixiv.ui.vr.ShaftGalleryActivity.open(context, illust, currentPageIndex())
+                }
+                divider()
+            }
             if (illust.isGif()) {
                 item(context.getString(R.string.ugoira_frames_menu), R.drawable.ic_ugoira_frames_24) {
                     openUgoiraFrames(context, illust)
