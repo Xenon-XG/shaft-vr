@@ -6,7 +6,7 @@ Corresponding source: https://github.com/Xenon-XG/shaft-vr
 See the repository LICENSE and gallery documentation for build details.
 
 Depth Anything V2 Small · Apache License 2.0
-Authors: Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Yunchao Xu,
+Authors: Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao, Xiaogang Xu,
 Jiashi Feng and Hengshuang Zhao. The small model is distributed as an
 unmodified, separate ONNX data asset from onnx-community.
 https://github.com/DepthAnything/Depth-Anything-V2

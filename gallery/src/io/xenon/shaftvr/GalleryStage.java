@@ -166,6 +166,7 @@ final class GalleryStage extends SurfaceView implements SurfaceHolder.Callback2 
     }
 
     void previewImage(Bitmap image) { previewImage = image; schedule(); }
+    void previewEye(boolean left) { previewImage(left != swap ? leftEye : rightEye); }
 
     void options(Mode mode, boolean immersive, boolean wings, boolean rtl,
                  boolean dark, boolean swap, boolean half, int lens) {

@@ -77,7 +77,7 @@ public class GalleryActivity extends Activity implements GalleryStage.Controls {
     private int previewStep;
     private float plane = .48f;
     private boolean immersive, dark, swap, half, chinese, demo, failed, inferring, projecting;
-    private boolean wings = true;
+    private boolean wings = true, pairConfirmed;
     boolean rtl;
     private volatile boolean closed;
     private String error;
@@ -181,7 +181,7 @@ public class GalleryActivity extends Activity implements GalleryStage.Controls {
         picked.addAll(incoming);
         album = localPages();
         demo = false;
-        swap = half = false;
+        swap = half = pairConfirmed = false;
         mode = GalleryStage.Mode.FLAT;
         show(0);
     }
@@ -356,6 +356,8 @@ public class GalleryActivity extends Activity implements GalleryStage.Controls {
         int token = ++previewToken;
         cancel(previewJob);
         if (step == 0) { stage.previewImage(null); return; }
+        // A full drag can use the two already-rendered eye images immediately.
+        if (Math.abs(step) == 5) { stage.previewEye(step > 0); return; }
         GalleryImages.Projection pixels = projection;
         float amount = step / 5f * strength / 3f * (swap ? -1 : 1);
         float center = plane;
@@ -381,6 +383,18 @@ public class GalleryActivity extends Activity implements GalleryStage.Controls {
     void setMode(GalleryStage.Mode selected) {
         if (selected == GalleryStage.Mode.SBS && original != null && original.getWidth() < 2) return;
         if (mode == selected && error == null) return;
+        if (selected == GalleryStage.Mode.SBS && !pairConfirmed) {
+            new AlertDialog.Builder(this)
+                    .setTitle(t("仅适合左右眼并排照片", "Side-by-side pairs only"))
+                    .setMessage(t("普通单图请选 AI 立体。把普通图片从中间切开会让双眼看到不同内容，可能造成不适。",
+                            "Use AI depth for ordinary pictures. Splitting an unrelated image between your eyes can be uncomfortable."))
+                    .setNegativeButton(t("取消", "Cancel"), null)
+                    .setPositiveButton(t("打开双图", "Open pair"), (dialog, which) -> {
+                        pairConfirmed = true;
+                        setMode(GalleryStage.Mode.SBS);
+                    }).show();
+            return;
+        }
         cancelProjection();
         mode = selected;
         error = null;
