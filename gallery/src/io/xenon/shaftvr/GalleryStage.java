@@ -50,7 +50,9 @@ final class GalleryStage extends SurfaceView implements SurfaceHolder.Callback2 
         super(context);
         this.controls = controls;
         dp = getResources().getDisplayMetrics().density;
-        setContentDescription("画廊画面。点按对焦，长按拖动放大，双击隐藏或恢复控制栏。");
+        boolean chinese = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh");
+        setContentDescription(chinese ? "画廊画面。点按对焦，长按拖动放大，双击隐藏或恢复控制栏。"
+                : "Artwork. Tap to focus, hold to magnify, double tap to show or hide controls.");
         setClickable(true);
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         gestures = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {

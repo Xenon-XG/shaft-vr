@@ -491,7 +491,7 @@ public class GalleryActivity extends Activity implements GalleryStage.Controls {
                 .setMessage(info + "\n\n" + t(
                         "普通插画选 AI 立体，点主体让它停在屏幕平面；景深可调三档。文字或轮廓异常时切回原图。SBS 只用于本身已有左右眼的照片，选项可切换半幅或交换左右眼。\n\n按住图片拖动放大，双击净屏。肩键翻页，X 切换平面和 AI，Y 净屏。双目需要 Horizon OS SDK 207+，不包含头部位置追踪。若感到不适请暂停。\n\n估深在设备上完成，不上传图片。原作品和系统云盘取图仍可能联网。打开本地相册仅在本次会话有效。",
                         "Choose AI depth for a normal image. Tap the subject to set its screen plane. Return to flat for text or inaccurate edges. Use SBS only for existing stereo pairs; adjust half-width or swap eyes in More.\n\nHold and drag to magnify. Double tap to hide controls. Shoulders change pages, X toggles AI, Y hides controls. Stereo needs Horizon OS SDK 207+. No positional head tracking. Pause if uncomfortable.\n\nInference is local. Loading an artwork or cloud-backed file may use the network. Local files are not retained as an album.")
-                        + "\n\nDepth Anything V2 Small · ONNX Community (uint8)\nONNX Runtime · Microsoft\nShaft VR · GPL-2.0 · CeuiLiSA/Pixiv-Shaft")
+                        + "\n\nDepth Anything V2 Small · ONNX Community (Q4)\nONNX Runtime · Microsoft\nShaft VR · GPL-2.0 · CeuiLiSA/Pixiv-Shaft")
                 .setPositiveButton(t("知道了", "Done"), null).show();
     }
 

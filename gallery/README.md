@@ -32,7 +32,7 @@ JDK 17，Linux，Android SDK Platform 36、Build Tools 36.0.0。完整上游应�
 ```bash
 # 完整版，独立应用 ID io.xenon.shaftvr.debug，不需要原作者的 Firebase 文件或密钥。
 bash gradlew --max-workers=3 :app:assembleGithubDebug
-# 已有模型时可附加 -PSHAFT_VR_MODEL=/absolute/path/model_uint8.onnx
+# 已有模型时可附加 -PSHAFT_VR_MODEL=/absolute/path/model_q4.onnx
 
 # 独立版，io.xenon.shaftvr.gallery。APK 在 gallery/build 目录。
 bash gallery/tools/build-preview.sh
@@ -47,9 +47,13 @@ ANDROID_SERIAL=emulator-5554 python3 gallery/tools/smoke.py gallery/build/Shaft-
 
 APK 编译、桌面算法测试、Android 模拟器交互检查和 Quest 3 真机验收是四件不同的事。最后一项应在头显测试：初次进入和旋转、相同项目在左右眼的相对位移、前后景是否反向、焦点、净屏与返回、换图打断估深、4× 细节、长时间发热及内存、图库导入和控制器输入。不要用动作脚本替代真机验收。
 
+### 模型选择与回退
+
+独立版 0.1.1 和此分支采用 Q4 权重。0.1.0 的 uint8 文件在一台 AMD EPYC 测试机上能估深，但在另一台 Xeon 测试机上给出常数；切换 ONNX Runtime 图优化级别没有解决。用相同的三张样片和完整断言对比后，Q4 和 FP32 均通过两台机器上的测试。选择 Q4 可减少约 72 MB 的模型体积。这只说明两个桌面 CPU 上的结果，不代表 Quest 实测。若估深图为常数或动态范围过小，应用会保留原图并说明没有可用景深。
+
 ## 依赖与许可
 
 - 应用与新增画廊源码适用仓库中的 [GPL v2](../LICENSE)。本目录是修改版本，包含专用控制栏、解码、估深、双目合成、三幅原创测试画及测试程序。
-- [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)，独立数据文件，Apache 2.0。[ONNX 社区固定版本](https://huggingface.co/onnx-community/depth-anything-v2-small/tree/f7421df0cc30f121782ab050d42f0a423291dcde/onnx) 的 `model_uint8.onnx`，27,258,801 字节；SHA-256 `fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d`。构建时校验，首次运行在应用私有代码缓存中校验再加载。
+- [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)，独立数据文件，Apache 2.0。[ONNX 社区固定版本](https://huggingface.co/onnx-community/depth-anything-v2-small/tree/f7421df0cc30f121782ab050d42f0a423291dcde/onnx) 的 `model_q4.onnx`，27,404,416 字节；SHA-256 `5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8`。构建时校验，首次运行在应用私有代码缓存中校验再加载。
 - [Microsoft ONNX Runtime 1.24.3](https://github.com/microsoft/onnxruntime/tree/v1.24.3)：统一替换原 OCR 精简版，避免重复类和本机库；许可证在 [assets/licenses](assets/licenses)。
 - [Meta VR OS 207 Java SDK](https://developers.meta.com/vr/documentation/android-apps/metavr-os-jsdk-integration-guide/) 仅用于编译 Android 系统接口，不将 stub 库打包进应用。另见 [Meta 的系统版本说明](https://developers.meta.com/vr/documentation/android-apps/metavr-os-sdk-versioning/)。

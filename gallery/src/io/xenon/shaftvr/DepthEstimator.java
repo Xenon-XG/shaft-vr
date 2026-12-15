@@ -13,9 +13,9 @@ import java.util.Collections;
 
 /** A single, serially owned CPU session. The caller provides the bundled, verified model path. */
 final class DepthEstimator implements AutoCloseable {
-    static final String ASSET = "depth-v2-small-uint8.onnx";
-    static final String SHA256 = "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d";
-    static final int MODEL_BYTES = 27_258_801;
+    static final String ASSET = "depth-v2-small-q4.onnx";
+    static final String SHA256 = "5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8";
+    static final int MODEL_BYTES = 27_404_416;
     private final OrtEnvironment environment;
     private final OrtSession session;
 

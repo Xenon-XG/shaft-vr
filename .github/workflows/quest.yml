@@ -39,7 +39,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/apksigner" verify "$apk"
           "$tools/aapt" dump badging "$apk" | grep -F "package: name='io.xenon.shaftvr.debug'"
-          unzip -p "$apk" assets/depth-v2-small-uint8.onnx | sha256sum | grep '^fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d'
+          unzip -p "$apk" assets/depth-v2-small-q4.onnx | sha256sum | grep '^5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8'
           unzip -Z1 "$apk" | grep '^lib/arm64-v8a/libonnxruntime'
           sha256sum "$apk"
       - uses: actions/upload-artifact@v4

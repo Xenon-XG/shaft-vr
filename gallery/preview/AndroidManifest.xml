@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:metavr="http://schemas.meta.com/metavr-sdk"
-    package="io.xenon.shaftvr.gallery" android:versionCode="1" android:versionName="0.1.0">
+    package="io.xenon.shaftvr.gallery" android:versionCode="2" android:versionName="0.1.1">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
     <metavr:uses-metavr-sdk metavr:minSdkVersion="63" metavr:targetSdkVersion="207"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>

@@ -33,8 +33,7 @@ fetch_central() {
     "https://repo1.maven.org/maven2/$path"
 }
 fetch_depth() {
-  local model="$1" sha=fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d
+  local model="$1" sha=5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8
   local origin=https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx
-  # Both file names at this revision address the same LFS object.
-  fetch_verified "$model" "$sha" "$origin/model_uint8.onnx" "$origin/model_quantized.onnx"
+  fetch_verified "$model" "$sha" "$origin/model_q4.onnx"
 }

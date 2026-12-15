@@ -11,8 +11,8 @@ Jiashi Feng and Hengshuang Zhao. The small model is distributed as an
 unmodified, separate ONNX data asset from onnx-community.
 https://github.com/DepthAnything/Depth-Anything-V2
 https://huggingface.co/onnx-community/depth-anything-v2-small/tree/f7421df0cc30f121782ab050d42f0a423291dcde
-SHA-256 of model_uint8.onnx:
-fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d
+SHA-256 of model_q4.onnx:
+5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8
 See licenses/APACHE-2.0.txt.
 
 ONNX Runtime 1.24.3 by Microsoft · MIT

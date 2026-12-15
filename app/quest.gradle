@@ -1,8 +1,8 @@
 // Keep the independently licensed, unmodified ONNX model as a data file, not source or code.
-// To build offline, supply a local file: -PSHAFT_VR_MODEL=/absolute/path/model_uint8.onnx
-def depthAsset = layout.buildDirectory.file('generated/vr-model/depth-v2-small-uint8.onnx')
-def depthSha = 'fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d'
-def depthUrl = 'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_uint8.onnx'
+// To build offline, supply a local file: -PSHAFT_VR_MODEL=/absolute/path/model_q4.onnx
+def depthAsset = layout.buildDirectory.file('generated/vr-model/depth-v2-small-q4.onnx')
+def depthSha = '5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8'
+def depthUrl = 'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_q4.onnx'
 def localModel = providers.gradleProperty('SHAFT_VR_MODEL').orElse('')
 def fetchModel = tasks.register('prepareQuestDepth') {
     inputs.property('sha256', depthSha)

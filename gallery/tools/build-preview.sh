@@ -19,11 +19,11 @@ fetch_central "$cache/ort-124.aar" 67397e4a970e75617f765d2015ceaf911917e1d822276
   'com/microsoft/onnxruntime/onnxruntime-android/1.24.3/onnxruntime-android-1.24.3.aar'
 fetch_central "$cache/meta.aar" d3598cf819cea84a72c00152898d63cac1dab7ed24b88e859df7554785466693 \
   'com/meta/metavr/metavr-os-jsdk/207/metavr-os-jsdk-207.aar'
-fetch_depth "$cache/da2-u8.onnx"
+fetch_depth "$cache/da2-q4.onnx"
 unzip -q "$cache/ort-124.aar" classes.jar "jni/$abi/*" -d "$tmp/ort"
 unzip -q "$cache/meta.aar" classes.jar -d "$tmp/meta"
 cp "$tmp/ort/jni/$abi/"*.so "$tmp/pack/lib/$abi/"
-cp "$cache/da2-u8.onnx" "$tmp/assets/depth-v2-small-uint8.onnx"
+cp "$cache/da2-q4.onnx" "$tmp/assets/depth-v2-small-q4.onnx"
 cp -R "$base/gallery/assets/." "$tmp/assets/"
 cp "$base/LICENSE" "$tmp/assets/licenses/GPL-2.0.txt"
 java -Djava.awt.headless=true "$base/gallery/tools/Postcards.java" "$tmp/assets"

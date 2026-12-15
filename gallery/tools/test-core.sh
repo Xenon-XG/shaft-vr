@@ -8,9 +8,9 @@ mkdir -p "$out/classes" "$cache"
 source "$base/gallery/tools/fetch-verified.sh"
 fetch_central "$cache/ort124.jar" ca7664d1bec1527606629cdae0803beb124ef47cadd90e2f0201b092141ec107 \
   'com/microsoft/onnxruntime/onnxruntime/1.24.3/onnxruntime-1.24.3.jar'
-model="${SHAFT_VR_MODEL:-$cache/da2-u8.onnx}"
+model="${SHAFT_VR_MODEL:-$cache/da2-q4.onnx}"
 if test -n "${SHAFT_VR_MODEL:-}"; then
-  verified "$model" fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d || {
+  verified "$model" 5d55b02762e1907589158af3e366bd61ddf648155852a07bbf5e3a074639fcf8 || {
     echo "Supplied model is missing or failed its SHA-256 check" >&2; exit 1;
   }
 else
