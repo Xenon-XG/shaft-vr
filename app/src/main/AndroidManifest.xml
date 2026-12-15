@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest
+    xmlns:metavr="http://schemas.meta.com/metavr-sdk"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- Use the standard Android panel on pre-207 devices; query the SDK before stereo. -->
+    <metavr:uses-metavr-sdk metavr:minSdkVersion="63" metavr:targetSdkVersion="207"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -60,6 +64,8 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         tools:ignore="UnusedAttribute">
+        <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true"/>
+        <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false"/>
         <!-- GA4 页面浏览由 ceui.pixiv.analytics.ScreenTracker 按逻辑页面名手动上报；
              SDK 的自动上报只认 Activity 类名，开着会重复计数。 -->
         <meta-data

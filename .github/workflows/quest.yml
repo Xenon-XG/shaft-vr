@@ -1,0 +1,52 @@
+name: Quest · ARM64
+on:
+  push:
+    branches: [main, 'feature/quest3-gallery']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Get and verify the pinned depth model
+        run: |
+          curl --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 -fsSL \
+            'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/f7421df0cc30f121782ab050d42f0a423291dcde/onnx/model_int8.onnx' \
+            -o "$RUNNER_TEMP/depth.onnx"
+          echo "01aa7a23de3f4a0ee1a2bb9997e6918104c85a9f95dea46d27b9b3fb0c6b9001  $RUNNER_TEMP/depth.onnx" | sha256sum -c -
+      - name: Build the fork without upstream keys
+        run: |
+          bash ./gradlew --max-workers=3 --console=plain \
+            -PSHAFT_VR_MODEL="$RUNNER_TEMP/depth.onnx" :app:assembleGithubDebug
+      - name: Inspect package, signature and assets
+        run: |
+          set -eu
+          apk=$(find app/build/outputs/apk/github/debug/ -name '*.apk' -print -quit)
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" | grep -F "package: name='io.xenon.shaftvr.debug'"
+          unzip -p "$apk" assets/depth-v2-small-int8.onnx | sha256sum | grep '^01aa7a23de3f4a0ee1a2bb9997e6918104c85a9f95dea46d27b9b3fb0c6b9001'
+          unzip -Z1 "$apk" | grep '^lib/arm64-v8a/libonnxruntime'
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shaft-VR-arm64-debug
+          path: app/build/outputs/apk/github/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
